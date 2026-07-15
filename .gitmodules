@@ -1,0 +1,6 @@
+[submodule "libraries/imgui"]
+	path = libraries/imgui
+	url = https://github.com/ocornut/imgui.git
+[submodule "libraries/imgui-module"]
+	path = libraries/imgui-module
+	url = https://github.com/stripe2933/imgui-module.git
