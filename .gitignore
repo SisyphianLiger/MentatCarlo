@@ -69,3 +69,7 @@ Testing/
 
 # Removing hard copy data
 data/
+
+# macOS
+.DS_Store
+DS_Store
