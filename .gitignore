@@ -73,3 +73,6 @@ data/
 # macOS
 .DS_Store
 DS_Store
+
+# ImGui window state (regenerated at runtime)
+imgui.ini

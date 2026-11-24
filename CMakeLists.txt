@@ -29,6 +29,8 @@ set(IMPLOT_SOURCES
 
 add_executable(MentatCarlo 
     src/main.cpp
+    src/app.cpp
+    src/plotdata.cpp
     ${IMGUI_SOURCES}
     ${IMPLOT_SOURCES}
 )
@@ -48,10 +50,14 @@ target_include_directories(MentatCarlo PRIVATE
     ${IMPLOT_DIR}
 )
 
+
 target_link_libraries(MentatCarlo PRIVATE 
     glfw
     OpenGL::GL
+    filereader
 )
+
+target_compile_definitions(MentatCarlo PRIVATE MENTAT_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/sp500")
 
 add_library(filereader STATIC
     libraries/filereader/pricehistory.cpp
@@ -65,5 +71,16 @@ add_library(filereader STATIC
     libraries/filereader/fileimport.cpp
 )
 target_include_directories(filereader PUBLIC libraries/filereader)
+
+# Monte Carlo engine: plain C++, no window.
+add_library(montecarlo STATIC
+    libraries/montecarlo/estimate.cpp
+    libraries/montecarlo/returns.cpp
+    libraries/montecarlo/simparams.cpp
+    libraries/montecarlo/simresult.cpp
+    libraries/montecarlo/simulate.cpp
+)
+target_include_directories(montecarlo PUBLIC libraries/montecarlo)
+target_link_libraries(montecarlo PUBLIC filereader)
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/local.cmake OPTIONAL)
