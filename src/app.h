@@ -1,5 +1,7 @@
 #pragma once
 #include "filereader.h"
+#include "forecast.h"
+#include "futuredates.h"
 #include "plotdata.h"
 #include "pricehistory.h"
 #include <cstddef>
@@ -27,7 +29,10 @@ private:
 
   FileReader reader_;
   std::vector<std::string> tickers_;
+  std::vector<double> future_dates_;
   std::optional<std::size_t> selected_;
   std::optional<PriceHistory> history_;
   PlotSeries series_;
+  ForecastInputs forecast_;
+  std::optional<Bands> bands_;
 };

@@ -3,11 +3,14 @@
 
 #include "app.h"
 #include "csvparser.h"
+#include "forecast.h"
+#include "futuredates.h"
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include "implot.h"
 #include <GLFW/glfw3.h>
+#include <algorithm>
 #include <memory>
 #include <print>
 #include <stdexcept>
@@ -89,6 +92,7 @@ void App::run() {
           selected_ = i;
 
           history_ = reader_.load(tickers_[i]);
+          bands_.reset();
 
           if (history_) {
             series_ = make_series(*history_);
@@ -103,10 +107,53 @@ void App::run() {
     if (selected_ && !history_) {
       ImGui::TextUnformatted("Could not load ticker.");
     } else if (history_) {
+
+      // look back
+      ImGui::SetNextItemWidth(150);
+      ImGui::InputScalar("Lookback", ImGuiDataType_U64, &forecast_.lookback);
+      forecast_.lookback = std::max<std::size_t>(forecast_.lookback, 1);
+      ImGui::SameLine();
+
+      // days
+      ImGui::SetNextItemWidth(150);
+      ImGui::InputScalar("Days", ImGuiDataType_U64, &forecast_.days);
+      forecast_.days = std::max<std::size_t>(forecast_.days, 1);
+      ImGui::SameLine();
+
+      // paths
+      ImGui::SetNextItemWidth(150);
+      ImGui::InputScalar("Paths", ImGuiDataType_U64, &forecast_.paths);
+      forecast_.paths = std::max<std::size_t>(forecast_.paths, 1);
+      ImGui::SameLine();
+
+      ImGui::BeginDisabled(series_.x.empty());
+      if (ImGui::Button("Run")) {
+        bands_ = forecast(*history_, forecast_);
+        if (bands_) {
+          future_dates_ = future_dates(series_.x.back(), forecast_.days);
+        }
+      }
+
+      ImGui::EndDisabled();
+
       if (ImPlot::BeginPlot("##prices", ImVec2(-1, -1))) {
         ImPlot::SetupAxisScale(ImAxis_X1, ImPlotScale_Time);
         ImPlot::PlotLine(tickers_[*selected_].c_str(), series_.x.data(),
                          series_.y.data(), static_cast<int>(series_.x.size()));
+
+        if (bands_) {
+          const int n = static_cast<int>(future_dates_.size());
+          ImPlotSpec spec;
+          spec.FillAlpha = 0.25f;
+          ImPlot::PlotShaded("p5-p95", future_dates_.data(),
+                             bands_->p5().data(), bands_->p95().data(), n,
+                             spec);
+          ImPlot::PlotShaded("p25-p75", future_dates_.data(),
+                             bands_->p25().data(), bands_->p75().data(), n,
+                             spec);
+          ImPlot::PlotLine("median", future_dates_.data(), bands_->p50().data(),
+                           n);
+        }
         ImPlot::EndPlot();
       }
     }

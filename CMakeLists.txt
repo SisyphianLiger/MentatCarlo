@@ -31,6 +31,7 @@ add_executable(MentatCarlo
     src/main.cpp
     src/app.cpp
     src/plotdata.cpp
+    src/futuredates.cpp
     ${IMGUI_SOURCES}
     ${IMPLOT_SOURCES}
 )
@@ -55,6 +56,7 @@ target_link_libraries(MentatCarlo PRIVATE
     glfw
     OpenGL::GL
     filereader
+    montecarlo
 )
 
 target_compile_definitions(MentatCarlo PRIVATE MENTAT_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/sp500")
@@ -76,9 +78,12 @@ target_include_directories(filereader PUBLIC libraries/filereader)
 add_library(montecarlo STATIC
     libraries/montecarlo/estimate.cpp
     libraries/montecarlo/returns.cpp
+    libraries/montecarlo/forecast.cpp
     libraries/montecarlo/simparams.cpp
     libraries/montecarlo/simresult.cpp
     libraries/montecarlo/simulate.cpp
+    libraries/montecarlo/percentile.cpp
+    libraries/montecarlo/bands.cpp
 )
 target_include_directories(montecarlo PUBLIC libraries/montecarlo)
 target_link_libraries(montecarlo PUBLIC filereader)

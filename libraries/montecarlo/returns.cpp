@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstddef>
 #include <vector>
-
 std::vector<double> log_returns(std::span<const double> closes) {
 
   if (closes.size() < 2) {
